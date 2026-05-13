@@ -1,0 +1,10 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# 開発時の一時ファイル
+_tmp_*.py
+
+# 設定（実行時に ~/ 配下に作るので普通は無関係だが念のため）
+.git_tree_viewer.json
