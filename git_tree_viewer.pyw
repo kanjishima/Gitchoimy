@@ -13,19 +13,27 @@ from tkinter import font as tkfont
 CONFIG_PATH = Path.home() / ".git_tree_viewer.json"
 CREATE_NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
-# 配色
-BG = "#1e1e1e"
-PANEL_BG = "#252525"
-FG = "#e6e6e6"
-DIM_FG = "#9aa0a6"
-TAB_BG = "#2d2d2d"
-TAB_ACTIVE_BG = "#4FC3F7"
-TAB_ACTIVE_FG = "#0b1116"
-TAB_HOVER_BG = "#3a3a3a"
+# 配色 — 爽やか水色×ホワイトのライトトーン
+BG = "#F4F8FB"            # 極淡い水色（キャンバス＆背景）
+PANEL_BG = "#FFFFFF"      # ステータスバー
+FG = "#2C3E50"            # メイン文字
+DIM_FG = "#7B8896"        # 補助文字（短hash 等）
+TAB_BG = "#E5EEF4"        # 非アクティブタブ
+TAB_ACTIVE_BG = "#FFFFFF" # アクティブタブ（コンテンツ領域と一体化）
+TAB_ACTIVE_FG = "#0288D1" # アクティブタブ文字
+TAB_HOVER_BG = "#EFF5F9"
+HEAD_OUTLINE = "#263238"  # HEAD コミット円の縁取り（ライト背景でも視認）
 
 LANE_COLORS = [
-    "#4FC3F7", "#FFB74D", "#81C784", "#E57373",
-    "#BA68C8", "#FFD54F", "#A1887F", "#F06292", "#90A4AE",
+    "#26C6DA",  # 1: cyan
+    "#FFA726",  # 2: orange
+    "#66BB6A",  # 3: green
+    "#EF5350",  # 4: coral
+    "#AB47BC",  # 5: purple
+    "#FFCA28",  # 6: amber
+    "#8D6E63",  # 7: brown
+    "#EC407A",  # 8: pink
+    "#78909C",  # 9: blue-grey
 ]
 
 # レイアウト
@@ -168,18 +176,18 @@ def assign_lanes(commits: list[Commit]) -> None:
 def ref_style(ref: str, lane_color: str) -> tuple[str, str, str]:
     """ref名から(表示文字, 背景色, 文字色)を返す。"""
     if ref.startswith("HEAD -> "):
-        return ref.replace("HEAD -> ", "→ "), "#E57373", "#fff"
+        return ref.replace("HEAD -> ", "→ "), "#EF5350", "#FFFFFF"
     if ref == "HEAD":
-        return "HEAD", "#E57373", "#fff"
+        return "HEAD", "#EF5350", "#FFFFFF"
     if ref.startswith("tag: "):
-        return ref[5:], "#FFD54F", "#1e1e1e"
+        return ref[5:], "#FFCA28", "#3E2723"
     if "origin/" in ref or ref.startswith("refs/remotes"):
-        return ref, "#66BB6A", "#0f1d12"
+        return ref, "#66BB6A", "#FFFFFF"
     if ref == "refs/stash" or "stash" in ref:
-        return "stash", "#BA68C8", "#fff"
+        return "stash", "#AB47BC", "#FFFFFF"
     if ref.startswith("claude/"):
-        return ref, "#607D8B", "#fff"
-    return ref, lane_color, "#1e1e1e"
+        return ref, "#90A4AE", "#FFFFFF"
+    return ref, lane_color, "#FFFFFF"
 
 
 # ---------- タブウィジェット ----------
@@ -463,10 +471,11 @@ class App(tk.Tk):
             x, y = pos[c.hash]
             color = LANE_COLORS[c.lane % len(LANE_COLORS)]
             is_head = any(r == "HEAD" or r.startswith("HEAD -> ") for r in c.refs)
-            outline = "#fff" if is_head else BG
+            r_out = COMMIT_R + (2 if is_head else 0)
+            outline = HEAD_OUTLINE if is_head else BG
             circle = self.canvas.create_oval(
-                x - COMMIT_R, y - COMMIT_R, x + COMMIT_R, y + COMMIT_R,
-                fill=color, outline=outline, width=2,
+                x - r_out, y - r_out, x + r_out, y + r_out,
+                fill=color, outline=outline, width=2 if is_head else 1,
             )
             self._bind_commit(circle, c)
 
@@ -481,12 +490,12 @@ class App(tk.Tk):
                 fill=DIM_FG, font=self.mono,
             )
             self._bind_commit(hash_item, c)
-            xx = text_x + self.mono.measure("0000000") + 8
-            for ref in c.refs:
-                if not ref:
-                    continue
-                xx = self._draw_ref_pill(xx, y, ref, lane_color, c)
             if show_subj:
+                xx = text_x + self.mono.measure("0000000") + 8
+                for ref in c.refs:
+                    if not ref:
+                        continue
+                    xx = self._draw_ref_pill(xx, y, ref, lane_color, c)
                 subj_item = self.canvas.create_text(
                     xx + 4, y, text=c.subject, anchor="w",
                     fill=FG, font=self.subj_font,
