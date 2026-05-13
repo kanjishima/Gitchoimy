@@ -13,16 +13,16 @@ from tkinter import font as tkfont
 CONFIG_PATH = Path.home() / ".git_tree_viewer.json"
 CREATE_NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
-# 配色 — 爽やか水色×ホワイトのライトトーン
-BG = "#F4F8FB"            # 極淡い水色（キャンバス＆背景）
+# 配色 — 乳白色ベース＋水色アクセント
+BG = "#F8F4EC"            # 乳白色（キャンバス＆背景）
 PANEL_BG = "#FFFFFF"      # ステータスバー
-FG = "#2C3E50"            # メイン文字
-DIM_FG = "#7B8896"        # 補助文字（短hash 等）
-TAB_BG = "#E5EEF4"        # 非アクティブタブ
-TAB_ACTIVE_BG = "#FFFFFF" # アクティブタブ（コンテンツ領域と一体化）
-TAB_ACTIVE_FG = "#0288D1" # アクティブタブ文字
-TAB_HOVER_BG = "#EFF5F9"
-HEAD_OUTLINE = "#263238"  # HEAD コミット円の縁取り（ライト背景でも視認）
+FG = "#2C2C2C"            # メイン文字
+DIM_FG = "#8A857B"        # 補助文字（短hash 等）— 暖色寄りのグレー
+TAB_BG = "#EDE7DA"        # 非アクティブタブ
+TAB_ACTIVE_BG = "#FFFFFF" # アクティブタブ
+TAB_ACTIVE_FG = "#0288D1" # アクティブタブ文字（水色アクセントは継続）
+TAB_HOVER_BG = "#F2EDE3"
+HEAD_OUTLINE = "#3E2723"  # HEAD コミット円の縁取り（暖色寄りのダークブラウン）
 
 LANE_COLORS = [
     "#26C6DA",  # 1: cyan
@@ -260,7 +260,7 @@ class App(tk.Tk):
         super().__init__()
         self.title("Git Tree Viewer")
         self.geometry("860x660")
-        self.minsize(560, 360)
+        self.minsize(260, 220)
         self.configure(bg=BG)
 
         self.config = load_config()
