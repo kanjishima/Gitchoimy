@@ -10,7 +10,8 @@ import tkinter as tk
 from tkinter import filedialog
 from tkinter import font as tkfont
 
-CONFIG_PATH = Path.home() / ".git_tree_viewer.json"
+CONFIG_PATH = Path.home() / ".gitchoimy.json"
+LEGACY_CONFIG_PATH = Path.home() / ".git_tree_viewer.json"
 CREATE_NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
 # 配色 — 乳白色ベース＋水色アクセント
@@ -84,8 +85,10 @@ class Commit:
 # ---------- 設定の読み書き ----------
 
 def load_config() -> dict:
+    # 新パスを優先、無ければ旧パスから移行
+    source = CONFIG_PATH if CONFIG_PATH.exists() else LEGACY_CONFIG_PATH
     try:
-        data = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+        data = json.loads(source.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return dict(DEFAULT_CONFIG, bookmarks=[])
 

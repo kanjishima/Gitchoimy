@@ -7,4 +7,5 @@ __pycache__/
 _tmp_*.py
 
 # 設定（実行時に ~/ 配下に作るので普通は無関係だが念のため）
+.gitchoimy.json
 .git_tree_viewer.json
