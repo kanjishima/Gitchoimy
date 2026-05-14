@@ -1,4 +1,4 @@
-"""Git Tree Viewer — git 履歴を「下から上に育つ木」として表示。ブックマークで複数リポを切替。"""
+"""Gitchoimy — git 履歴を「下から上に育つ木」として表示するかわいいビューア。"""
 from __future__ import annotations
 
 import json
@@ -217,6 +217,83 @@ def ref_style(ref: str, lane_color: str) -> tuple[str, str, str]:
     return ref, lane_color, "#FFFFFF"
 
 
+# ---------- アプリアイコン ----------
+
+def make_app_icon() -> tk.PhotoImage:
+    """64x64 のかわいいマスコットアイコンを動的生成。"""
+    W = H = 64
+    bg = BG
+
+    HEAD = "#4FC3F7"
+    HEAD_OUT = "#0288D1"
+    BRANCH = "#6D4C41"
+    LEAF = "#81C784"
+    LEAF_D = "#388E3C"
+    EYE = "#263238"
+    CHEEK = "#FFAB91"
+    HIGHLIGHT = "#FFFFFF"
+
+    px = [[bg] * W for _ in range(H)]
+
+    def fill_circle(cx: int, cy: int, r: int, color: str) -> None:
+        rr = r * r
+        for dy in range(-r, r + 1):
+            yy = cy + dy
+            if not (0 <= yy < H):
+                continue
+            half = int((rr - dy * dy) ** 0.5)
+            for dx in range(-half, half + 1):
+                xx = cx + dx
+                if 0 <= xx < W:
+                    px[yy][xx] = color
+
+    def fill_rect(x1: int, y1: int, x2: int, y2: int, color: str) -> None:
+        for y in range(max(0, y1), min(H, y2)):
+            for x in range(max(0, x1), min(W, x2)):
+                px[y][x] = color
+
+    # 枝（頭の上から伸びる小さな幹）
+    fill_rect(23, 11, 26, 21, BRANCH)
+    fill_rect(38, 11, 41, 21, BRANCH)
+
+    # 葉
+    fill_circle(18, 11, 5, LEAF)
+    fill_circle(31, 6, 6, LEAF)
+    fill_circle(46, 11, 5, LEAF)
+    fill_circle(20, 13, 2, LEAF_D)
+    fill_circle(33, 8, 2, LEAF_D)
+    fill_circle(48, 13, 2, LEAF_D)
+
+    # 顔本体（外縁 → 塗り）
+    cx, cy, r = 32, 40, 21
+    fill_circle(cx, cy, r + 1, HEAD_OUT)
+    fill_circle(cx, cy, r, HEAD)
+
+    # ほっぺ
+    fill_circle(18, 44, 3, CHEEK)
+    fill_circle(46, 44, 3, CHEEK)
+
+    # 目
+    for ex in (24, 40):
+        fill_circle(ex, 38, 3, EYE)
+        # キラッとハイライト
+        px[36][ex - 1] = HIGHLIGHT
+        px[37][ex - 1] = HIGHLIGHT
+
+    # 口（にっこり弧）
+    smile = [
+        (28, 47), (29, 48), (30, 49), (31, 49), (32, 49),
+        (33, 49), (34, 49), (35, 48), (36, 47),
+    ]
+    for x, y in smile:
+        if 0 <= y < H and 0 <= x < W:
+            px[y][x] = EYE
+
+    img = tk.PhotoImage(width=W, height=H)
+    img.put(" ".join("{" + " ".join(row) + "}" for row in px))
+    return img
+
+
 # ---------- 角丸タブ ----------
 
 class RoundedTab(tk.Canvas):
@@ -425,7 +502,12 @@ class RoundedButton(tk.Canvas):
 class App(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
-        self.title("Git Tree Viewer")
+        self.title("Gitchoimy")
+        try:
+            self._icon_img = make_app_icon()
+            self.iconphoto(True, self._icon_img)
+        except tk.TclError:
+            pass
         self.geometry("860x660")
         self.minsize(260, 220)
         self.configure(bg=BG)
@@ -678,7 +760,7 @@ class App(tk.Tk):
         folder = str(Path(folder))
         self.current_path = folder
         self.path_lbl.configure(text=folder)
-        self.title(f"Git Tree — {Path(folder).name}")
+        self.title(f"Gitchoimy — {Path(folder).name}")
 
         ok, result = parse_commits(folder)
         if not ok:
@@ -709,7 +791,7 @@ class App(tk.Tk):
         )
         self.canvas.configure(scrollregion=(0, 0, 600, 100))
         self.path_lbl.configure(text="")
-        self.title("Git Tree Viewer")
+        self.title("Gitchoimy")
         self._set_status_default("")
 
     def _show_error(self, msg: str) -> None:
